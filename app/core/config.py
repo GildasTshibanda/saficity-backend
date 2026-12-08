@@ -33,6 +33,9 @@ class Settings(BaseSettings):
     db_max_overflow: int = 5
     # Neon met le compute en veille : on recycle les connexions inactives.
     db_pool_recycle_seconds: int = 300
+    jwt_secret: str
+    jwt_expire_minutes: int = 60
+    cors_origins: str = ""
 
     @field_validator("database_url", "direct_database_url")
     @classmethod
@@ -42,8 +45,13 @@ class Settings(BaseSettings):
     @property
     def migrations_url(self) -> str:
         return self.direct_database_url or self.database_url
+  
+    def cors_origins_list(self) -> list[str]:
+        return [origin.strip() for origin in self.cors_origins.split(",") if origin.strip()]
 
 
 @lru_cache
 def get_settings() -> Settings:
     return Settings()  # type: ignore[call-arg]
+
+
