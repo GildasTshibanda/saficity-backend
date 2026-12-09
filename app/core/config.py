@@ -37,6 +37,11 @@ class Settings(BaseSettings):
     jwt_expire_minutes: int = 60
     cors_origins: str = ""
 
+    s3_endpoint_url: str | None = None
+    s3_bucket: str | None = None
+    s3_access_key_id: str | None = None
+    s3_secret_access_key: str | None = None
+
     @field_validator("database_url", "direct_database_url")
     @classmethod
     def _normalize(cls, v: str | None) -> str | None:

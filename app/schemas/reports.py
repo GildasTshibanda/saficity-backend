@@ -23,7 +23,25 @@ class ReportPublic(BaseModel):
     status: str
     created_at: datetime
     updated_at: datetime
-    photo_key: str
+    photo_url: str | None = None
+
+class ReportAdmin(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: uuid.UUID
+    description: str
+    latitude: Decimal
+    longitude: Decimal
+    category: str | None
+    status: str
+    created_at: datetime
+    updated_at: datetime
+    photo_url: str | None = None
+
+
+class ReportStats(BaseModel):
+    total: int
+    by_status: dict[str, int]
 
 
 class ReportPublicDetail(BaseModel):
