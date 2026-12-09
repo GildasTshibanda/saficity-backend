@@ -1,25 +1,26 @@
-from __future__ import annotations
+import boto3
 
-from boto3.session import Session as AwsSession
-from botocore.exceptions import BotoCoreError, ClientError
+from app.core.config import get_settings
 
 
 class R2Storage:
-    def __init__(
-        self,
-        endpoint_url: str,
-        bucket: str,
-        access_key_id: str,
-        secret_access_key: str,
-    ) -> None:
-        session = AwsSession(
-            aws_access_key_id=access_key_id,
-            aws_secret_access_key=secret_access_key,
+    def __init__(self) -> None:
+        settings = get_settings()
+        required = (
+            settings.s3_endpoint_url,
+            settings.s3_bucket,
+            settings.s3_access_key_id,
+            settings.s3_secret_access_key,
         )
-        self.bucket = bucket
-        self.client = session.client(
+        if not all(required):
+            raise RuntimeError("La configuration du stockage privé R2 est incomplète")
+
+        self.bucket = settings.s3_bucket
+        self.client = boto3.client(
             "s3",
-            endpoint_url=endpoint_url,
+            endpoint_url=settings.s3_endpoint_url,
+            aws_access_key_id=settings.s3_access_key_id,
+            aws_secret_access_key=settings.s3_secret_access_key,
             region_name="auto",
         )
 
@@ -43,8 +44,4 @@ class R2Storage:
                 "ResponseContentType": "image/jpeg",
             },
             ExpiresIn=expires_in,
-        )
-
-
-def is_r2_error(error: Exception) -> bool:
-    return isinstance(error, (BotoCoreError, ClientError))
+        )    
